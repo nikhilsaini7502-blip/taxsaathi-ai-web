@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import type { AppMode } from '../context/ModeContext';
 import { useMode } from '../context/ModeContext';
 import { replyForQuestion } from '../lib/chatResponses';
-import { cardShell, primaryGradientButton } from '../lib/uiTokens';
 
 type Msg = { id: string; role: 'user' | 'assistant'; text: string };
 
@@ -13,23 +11,24 @@ function genId() {
 
 function welcomeText(mode: AppMode): string {
   return mode === 'genz'
-    ? "Yo, I'm TaxSaathi — tere tax doubts ka wingman. Puch: HRA, 80C, new regime… main roast nahi, clarity dunga (thoda roast bhi)."
-    : 'Welcome to TaxSaathi AI. Ask concise questions about Indian income tax concepts such as HRA, Section 80C, or regime selection. This is general information, not personalized tax advice.';
+    ? "Yo, I'm TaxSaathi — tere tax doubts ka wingman. Puch: HRA, 80C, new regime… main roast nahi, clarity dunga."
+    : 'Welcome to TaxSaathi AI. Ask questions about Indian income tax — HRA, Section 80C, or regime selection. General information only, not personalized advice.';
 }
 
-function TypingDots({ isGenZ }: { isGenZ: boolean }) {
-  const dot = isGenZ ? 'bg-fuchsia-500' : 'bg-indigo-500';
+function TypingDots() {
   return (
-    <div className="flex items-center gap-1.5 px-1 py-0.5" aria-hidden>
+    <span className="inline-flex items-center gap-1 px-1" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <motion.span
+        <span
           key={i}
-          className={`size-2 rounded-full ${dot}`}
-          animate={{ y: [0, -5, 0], opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.15, ease: 'easeInOut' }}
+          className="inline-block size-1.5 rounded-full"
+          style={{
+            background: '#0000a0',
+            animation: `win-bounce 0.9s ${i * 0.2}s ease-in-out infinite`,
+          }}
         />
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -48,6 +47,7 @@ export function ChatPanel() {
       return prev;
     });
   }, [mode]);
+
   const [draft, setDraft] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -71,106 +71,123 @@ export function ChatPanel() {
       setIsTyping(false);
       scrollDown();
     }, 650);
-    scrollDown();
   }, [draft, mode, scrollDown]);
 
-  const shell = `${cardShell(isGenZ)} flex min-h-[420px] flex-col overflow-hidden`;
-
   return (
-    <motion.section
-      className={shell}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <header
-        className={
-          isGenZ
-            ? 'border-b border-fuchsia-200/50 bg-gradient-to-r from-fuchsia-500/10 via-violet-500/10 to-cyan-500/10 px-5 py-4 backdrop-blur-sm'
-            : 'border-b border-slate-200/60 bg-white/50 px-5 py-4 backdrop-blur-sm'
-        }
-      >
-        <h2
-          className={
-            isGenZ
-              ? 'font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-violet-950'
-              : 'text-lg font-semibold tracking-tight text-slate-800'
-          }
-        >
-          {isGenZ ? '💬 Ask TaxSaathi anything' : 'Tax assistant chat'}
-        </h2>
-        <p className={isGenZ ? 'mt-1 text-sm text-violet-900/80' : 'mt-1 text-sm text-slate-600'}>
-          {isGenZ
-            ? 'No cap — keep it desi & specific for best answers.'
-            : 'Educational responses only; consult a CA for complex cases.'}
-        </p>
-      </header>
+    <section className="win-panel mb-0 flex flex-col" style={{ minHeight: 400 }}>
+      {/* Title bar */}
+      <div className="win-titlebar" style={{ background: 'linear-gradient(to right, #0a246a, #a6caf0)' }}>
+        <svg className="size-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+        </svg>
+        <span className="text-white text-xs font-bold">
+          {isGenZ ? '💬 TaxSaathi Chat' : 'Tax Assistant Chat'}
+        </span>
+      </div>
 
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto scroll-smooth px-4 py-4">
-        <AnimatePresence initial={false}>
-          {messages.map((msg) => (
-            <motion.div
-              key={msg.id}
-              layout
-              initial={{ opacity: 0, y: 10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className={
-                msg.role === 'user'
-                  ? isGenZ
-                    ? 'ml-8 rounded-2xl rounded-br-md bg-gradient-to-br from-fuchsia-500 to-violet-600 px-4 py-3 text-sm text-white shadow-lg shadow-violet-500/20'
-                    : 'ml-8 rounded-2xl rounded-br-md bg-gradient-to-r from-indigo-500 to-blue-600 px-4 py-3 text-sm text-white shadow-lg shadow-indigo-500/20'
-                  : isGenZ
-                    ? 'mr-6 rounded-2xl rounded-bl-md border border-white/50 bg-white/75 px-4 py-3 text-sm leading-relaxed text-slate-800 shadow-md backdrop-blur-sm'
-                    : 'mr-6 rounded-2xl rounded-bl-md border border-white/40 bg-white/70 px-4 py-3 text-sm leading-relaxed text-slate-700 shadow-md backdrop-blur-sm'
-              }
-            >
-              {msg.text}
-            </motion.div>
-          ))}
-        </AnimatePresence>
-        {isTyping && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={
-              isGenZ
-                ? 'mr-6 inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-amber-200/60 bg-amber-50/90 px-4 py-3 shadow-sm'
-                : 'mr-6 inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-slate-200/60 bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm'
-            }
+      {/* Chat history — sunken listbox style */}
+      <div
+        className="win-inset flex-1 overflow-y-auto p-2 flex flex-col gap-1.5 mx-3 mt-3"
+        style={{ background: '#ffffff', minHeight: 240 }}
+        role="log"
+        aria-live="polite"
+      >
+        {messages.map((msg) => (
+          <div
+            key={msg.id}
+            className={`text-xs leading-relaxed px-2 py-1.5 ${
+              msg.role === 'user'
+                ? 'ml-6 text-right'
+                : 'mr-6'
+            }`}
           >
-            <TypingDots isGenZ={isGenZ} />
-            <span className="text-xs text-slate-500">{isGenZ ? 'Typing…' : 'Assistant is typing…'}</span>
-          </motion.div>
+            {msg.role === 'user' ? (
+              <span
+                className="inline-block px-2 py-1"
+                style={{
+                  background: '#0000a0',
+                  color: '#ffffff',
+                  border: '1px solid #000080',
+                }}
+              >
+                {msg.text}
+              </span>
+            ) : (
+              <span
+                className="inline-block px-2 py-1"
+                style={{
+                  background: '#d4d0c8',
+                  color: '#000000',
+                  borderTop: '1px solid #ffffff',
+                  borderLeft: '1px solid #ffffff',
+                  borderRight: '1px solid #808080',
+                  borderBottom: '1px solid #808080',
+                }}
+              >
+                <span className="font-bold text-[#0000a0]">TaxSaathi: </span>
+                {msg.text}
+              </span>
+            )}
+          </div>
+        ))}
+        {isTyping && (
+          <div className="mr-6 px-2 py-1.5">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs"
+              style={{
+                background: '#d4d0c8',
+                borderTop: '1px solid #ffffff',
+                borderLeft: '1px solid #ffffff',
+                borderRight: '1px solid #808080',
+                borderBottom: '1px solid #808080',
+              }}
+            >
+              <span className="font-bold text-[#0000a0]">TaxSaathi:</span>
+              <TypingDots />
+              <span className="text-[#444444]">typing...</span>
+            </span>
+          </div>
         )}
         <div ref={bottomRef} />
       </div>
 
+      {/* Input area */}
       <div
-        className={
-          isGenZ
-            ? 'border-t border-fuchsia-200/40 bg-white/55 p-4 backdrop-blur-md'
-            : 'border-t border-slate-200/50 bg-white/55 p-4 backdrop-blur-md'
-        }
+        className="flex gap-2 p-3 mt-0 border-t border-[#808080]"
+        style={{ background: '#d4d0c8' }}
       >
-        <div className="flex gap-2">
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && send()}
-            placeholder={isGenZ ? 'Try: “80C kya hai?”' : 'e.g. Explain HRA exemption rules'}
-            className={
-              isGenZ
-                ? 'min-w-0 flex-1 rounded-2xl border border-white/50 bg-white/90 px-4 py-3 text-sm text-slate-900 shadow-inner placeholder:text-violet-400 transition-all duration-200 focus:scale-[1.01] focus:border-fuchsia-400 focus:outline-none focus:ring-2 focus:ring-fuchsia-300/50'
-                : 'min-w-0 flex-1 rounded-2xl border border-white/50 bg-white/90 px-4 py-3 text-sm text-slate-900 shadow-inner placeholder:text-slate-400 transition-all duration-200 focus:scale-[1.01] focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400/40'
-            }
-          />
-          <motion.button type="button" onClick={send} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className={`shrink-0 ${primaryGradientButton(isGenZ)}`}>
-            Send
-          </motion.button>
-        </div>
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && send()}
+          placeholder={isGenZ ? 'Try: "80C kya hai?"' : 'e.g. Explain HRA exemption rules'}
+          className="win-input flex-1 text-sm"
+          style={{ minWidth: 0 }}
+          aria-label="Chat message input"
+        />
+        <button
+          type="button"
+          onClick={send}
+          className="win-btn text-sm"
+          disabled={!draft.trim()}
+        >
+          Send
+        </button>
       </div>
-    </motion.section>
+
+      {/* Disclaimer */}
+      <p className="text-[10px] text-[#444444] px-3 pb-2">
+        {isGenZ
+          ? 'General education only — ITR file karte waqt CA guidance follow karo.'
+          : 'Educational responses only; consult a CA for complex cases.'}
+      </p>
+
+      <style>{`
+        @keyframes win-bounce {
+          0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+          40% { transform: scale(1); opacity: 1; }
+        }
+      `}</style>
+    </section>
   );
 }

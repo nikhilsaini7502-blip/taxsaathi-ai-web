@@ -1,23 +1,20 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { useMode } from '../context/ModeContext';
 import { ModeToggle } from './ModeToggle';
 import { TaxSaathiLogo } from './TaxSaathiLogo';
-import { IconClose, IconDashboard, IconMenu, IconOptimizer } from './navIcons';
-import { mainPageGradient } from '../lib/uiTokens';
+import { IconDashboard, IconOptimizer } from './navIcons';
 
 export type ShellView = 'dashboard' | 'optimizer';
 
 type NavItem = {
   id: ShellView;
   label: string;
-  labelGenZ: string;
   icon: typeof IconDashboard;
 };
 
 const NAV: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', labelGenZ: 'Workspace', icon: IconDashboard },
-  { id: 'optimizer', label: 'Tax optimizer', labelGenZ: 'Savings optimizer', icon: IconOptimizer },
+  { id: 'dashboard', label: 'Dashboard', icon: IconDashboard },
+  { id: 'optimizer', label: 'Tax Optimizer', icon: IconOptimizer },
 ];
 
 type Props = {
@@ -26,175 +23,248 @@ type Props = {
   children: ReactNode;
 };
 
+function Win2kClock() {
+  const [time, setTime] = useState(() => new Date());
+  useEffect(() => {
+    const t = window.setInterval(() => setTime(new Date()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <span className="win-clock" aria-live="polite" aria-label="System clock">
+      {time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}
+    </span>
+  );
+}
+
+function TitleBarButtons() {
+  return (
+    <div className="flex gap-[2px] ml-auto">
+      <button type="button" className="win-titlebar-btn" aria-label="Minimize">_</button>
+      <button type="button" className="win-titlebar-btn" aria-label="Maximize">□</button>
+      <button type="button" className="win-titlebar-btn" aria-label="Close">✕</button>
+    </div>
+  );
+}
+
 export function AppShell({ view, onViewChange, children }: Props) {
   const { isGenZ, mode } = useMode();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [time] = useState(() => new Date());
 
   useEffect(() => {
     document.body.style.overflow = mobileNavOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
+    return () => { document.body.style.overflow = ''; };
   }, [mobileNavOpen]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const close = () => setMobileNavOpen(false);
-    mq.addEventListener('change', close);
-    return () => mq.removeEventListener('change', close);
-  }, []);
 
   const navigate = (v: ShellView) => {
     onViewChange(v);
     setMobileNavOpen(false);
   };
 
-  const sidebarBase =
-    'flex w-[min(17.5rem,85vw)] shrink-0 flex-col border-r transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0';
-
-  const sidebarPro =
-    'border-slate-200/60 bg-white/60 backdrop-blur-xl lg:border-slate-800/60 lg:bg-slate-950/95 lg:backdrop-blur-xl';
-  const sidebarGenZ =
-    'border-violet-200/50 bg-white/70 backdrop-blur-xl lg:border-violet-500/20 lg:bg-gradient-to-b lg:from-slate-950/95 lg:via-violet-950/95 lg:to-slate-950/95';
-
-  const sidebarClass = `${sidebarBase} ${isGenZ ? sidebarGenZ : sidebarPro} fixed left-0 top-14 bottom-0 z-50 lg:static lg:top-auto lg:bottom-auto lg:min-h-[calc(100dvh-3.5rem)] ${
-    mobileNavOpen ? 'translate-x-0 shadow-2xl shadow-slate-900/15' : '-translate-x-full lg:translate-x-0'
-  }`;
-
-  const navInactive = isGenZ
-    ? 'text-slate-600 hover:bg-white/50 hover:text-violet-950 lg:text-violet-200/85 lg:hover:bg-white/10 lg:hover:text-white'
-    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 lg:text-slate-400 lg:hover:bg-white/5 lg:hover:text-slate-100';
-
-  const headerClass = isGenZ
-    ? 'border-b border-violet-200/40 bg-white/70 shadow-md shadow-violet-500/5 backdrop-blur-xl'
-    : 'border-b border-slate-200/70 bg-white/75 shadow-md backdrop-blur-xl';
-
-  const pillId = isGenZ ? 'nav-pill-genz' : 'nav-pill-pro';
+  const modeLabel = mode === 'genz' ? 'GenZ Mode' : 'Pro Mode';
 
   return (
-    <div className={`flex min-h-screen flex-col ${isGenZ ? 'text-slate-900' : 'text-slate-900'}`}>
-      <header className={`sticky top-0 z-40 ${headerClass}`}>
-        <div className="flex h-14 items-center justify-between gap-3 px-3 sm:px-4 lg:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <motion.button
-              type="button"
-              onClick={() => setMobileNavOpen((o) => !o)}
-              whileTap={{ scale: 0.95 }}
-              className={
-                isGenZ
-                  ? 'flex size-10 items-center justify-center rounded-2xl text-violet-900 transition-colors hover:bg-violet-100/80 lg:hidden'
-                  : 'flex size-10 items-center justify-center rounded-2xl text-slate-700 transition-colors hover:bg-slate-100/80 lg:hidden'
-              }
-              aria-expanded={mobileNavOpen}
-              aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
-            >
-              {mobileNavOpen ? <IconClose /> : <IconMenu />}
-            </motion.button>
-            <TaxSaathiLogo className="min-w-0" />
-          </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <ModeToggle variant="header" />
-          </div>
-        </div>
-      </header>
+    <div className="flex flex-col min-h-screen pb-7" style={{ background: '#008080' }}>
+      {/* ── Desktop icon bar / outer chrome ─────────────────── */}
+      <div className="flex-1 flex flex-col p-2 gap-0">
 
-      <div className="flex min-h-0 flex-1">
-        <button
-          type="button"
-          aria-label="Close navigation"
-          className={`fixed bottom-0 left-0 right-0 top-14 z-40 bg-slate-950/40 backdrop-blur-[3px] transition-opacity duration-300 ease-out lg:hidden ${
-            mobileNavOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-          }`}
-          onClick={() => setMobileNavOpen(false)}
-        />
+        {/* ── Main Application Window ──────────────────────── */}
+        <div className="win-window flex flex-col flex-1 win-open" style={{ minHeight: 'calc(100vh - 3rem)' }}>
 
-        <aside className={sidebarClass} aria-label="Main navigation">
-          <div
-            className={`flex h-12 items-center justify-between border-b px-4 lg:hidden ${
-              isGenZ ? 'border-violet-200/50' : 'border-slate-200/70'
-            }`}
-          >
-            <span className={`text-xs font-semibold uppercase tracking-wider ${isGenZ ? 'text-violet-800' : 'text-slate-500'}`}>
-              Menu
+          {/* Title Bar */}
+          <div className="win-titlebar select-none">
+            <TaxSaathiLogo />
+            <span className="text-white text-sm font-bold tracking-wide ml-1">
+              TaxSaathi AI — {view === 'dashboard' ? 'Dashboard' : 'Tax Optimizer'}
             </span>
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(false)}
-              className={`rounded-2xl p-2 transition-colors ${isGenZ ? 'text-violet-800 hover:bg-violet-100/80' : 'text-slate-600 hover:bg-slate-100/80'}`}
-              aria-label="Close menu"
-            >
-              <IconClose className="size-5" />
-            </button>
+            <TitleBarButtons />
           </div>
-          <nav className="flex flex-1 flex-col gap-1.5 p-3 lg:mt-2 lg:p-4" aria-label="Primary">
-            <p
-              className={`mb-2 hidden px-3 text-[10px] font-semibold uppercase tracking-[0.2em] lg:block ${
-                isGenZ ? 'text-violet-300/70' : 'text-slate-500'
-              }`}
-            >
-              Navigate
-            </p>
+
+          {/* Menu Bar */}
+          <div className="win-menubar border-b border-[#808080]">
+            <button type="button" className="win-menuitem text-sm">File</button>
+            <button type="button" className="win-menuitem text-sm">Edit</button>
+            <button type="button" className="win-menuitem text-sm">View</button>
+            <button type="button" className="win-menuitem text-sm">Tools</button>
+            <button type="button" className="win-menuitem text-sm">Help</button>
+            <div className="ml-auto flex items-center pr-2">
+              <ModeToggle variant="header" />
+            </div>
+          </div>
+
+          {/* Toolbar */}
+          <div
+            className="flex items-center gap-1 px-2 py-1 border-b border-[#808080]"
+            style={{ background: '#d4d0c8' }}
+          >
             {NAV.map((item) => {
               const Icon = item.icon;
               const active = view === item.id;
               return (
-                <motion.button
+                <button
                   key={item.id}
                   type="button"
                   onClick={() => navigate(item.id)}
-                  whileHover={{ x: 2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className={`relative flex w-full items-center gap-3 overflow-hidden rounded-2xl px-3 py-3 text-left text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 ${
-                    active
-                      ? `text-white ${isGenZ ? 'focus-visible:ring-offset-violet-950' : 'focus-visible:ring-offset-slate-950'}`
-                      : `${navInactive} focus-visible:ring-indigo-400/50`
-                  }`}
+                  className={`win-btn flex items-center gap-1.5 px-3 py-1 text-xs ${active ? 'active' : ''}`}
+                  aria-pressed={active}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId={pillId}
-                      className={
-                        isGenZ
-                          ? 'absolute inset-0 z-0 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-violet-500 to-indigo-500 shadow-lg shadow-violet-500/30'
-                          : 'absolute inset-0 z-0 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-600 shadow-lg shadow-indigo-500/25'
-                      }
-                      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                    />
-                  )}
-                  <motion.span
-                    className={`relative z-10 flex min-w-0 flex-1 items-center gap-3 ${active ? 'text-white' : ''}`}
-                    whileHover={active ? undefined : { scale: 1.02 }}
-                  >
-                    <Icon className={`size-5 shrink-0 ${active ? 'text-white' : 'opacity-85 lg:opacity-100'}`} />
-                    <span className="truncate">{isGenZ ? item.labelGenZ : item.label}</span>
-                  </motion.span>
-                </motion.button>
+                  <Icon className="size-4" />
+                  {item.label}
+                </button>
               );
             })}
-          </nav>
-          <div className={`mt-auto hidden border-t p-4 lg:block ${isGenZ ? 'border-violet-500/25' : 'border-slate-800'}`}>
-            <p className={`text-[10px] leading-relaxed ${isGenZ ? 'text-violet-300/55' : 'text-slate-400'}`}>
-              {isGenZ ? 'India · tax education demo' : 'India · illustrative tax tools'}
-            </p>
+            <div className="win-inset mx-2" style={{ width: 1, height: 18, display: 'inline-block' }} />
+            <span className="text-xs text-[#000000] ml-1">{modeLabel}</span>
           </div>
-        </aside>
 
-        <main
-          className={`relative min-h-[calc(100vh-3.5rem)] flex-1 overflow-x-hidden overflow-y-auto ${mainPageGradient(mode)}`}
-        >
-          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-            <div
-              className={`absolute -left-24 top-10 size-[22rem] rounded-full blur-3xl ${isGenZ ? 'bg-fuchsia-400/25' : 'bg-indigo-400/20'}`}
-            />
-            <div
-              className={`absolute -right-20 top-1/3 size-72 rounded-full blur-3xl ${isGenZ ? 'bg-cyan-400/20' : 'bg-cyan-400/15'}`}
-            />
-            <div
-              className={`absolute bottom-20 left-1/3 size-64 rounded-full blur-3xl ${isGenZ ? 'bg-violet-400/15' : 'bg-blue-400/10'}`}
-            />
+          {/* Body: Sidebar + Main */}
+          <div className="flex flex-1 overflow-hidden">
+
+            {/* Sidebar */}
+            <aside
+              className={`
+                flex-shrink-0 flex flex-col
+                border-r border-[#808080]
+                overflow-y-auto
+                ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}
+                lg:translate-x-0
+                transition-transform duration-150
+              `}
+              style={{ width: '170px', background: '#d4d0c8', minHeight: 0 }}
+              aria-label="Main navigation"
+            >
+              {/* Explorer-style sidebar header */}
+              <div
+                className="win-titlebar py-1 px-2 text-white text-xs font-bold"
+                style={{ background: 'linear-gradient(to right, #0a246a, #a6caf0)' }}
+              >
+                Navigation
+              </div>
+
+              {/* Nav tree */}
+              <nav className="flex flex-col gap-0 p-1 flex-1" aria-label="Primary">
+                {/* Folder header */}
+                <div className="flex items-center gap-1 py-1 px-2 text-xs font-bold text-[#000000] select-none">
+                  <svg className="size-4 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden>
+                    <rect x="1" y="4" width="14" height="10" rx="0" fill="#ffd700" stroke="#808080" strokeWidth="1"/>
+                    <rect x="1" y="3" width="6" height="2" rx="0" fill="#ffd700" stroke="#808080" strokeWidth="1"/>
+                  </svg>
+                  TaxSaathi
+                </div>
+
+                {NAV.map((item) => {
+                  const Icon = item.icon;
+                  const active = view === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => navigate(item.id)}
+                      className={`win-nav-item text-xs pl-6 ${active ? 'active' : ''}`}
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      {item.label}
+                    </button>
+                  );
+                })}
+
+                {/* Divider */}
+                <div className="win-inset mx-2 my-2" style={{ height: 1 }} />
+
+                {/* Info panel */}
+                <div className="win-inset m-2 p-2 text-[10px] text-[#000000] leading-relaxed">
+                  <p className="font-bold mb-1">Quick Info</p>
+                  <p>India Income Tax Tool</p>
+                  <p className="mt-1 text-[#444444]">FY 2024-25</p>
+                  <p className="mt-1 text-[#444444]">Illustrative only</p>
+                </div>
+              </nav>
+
+              {/* Sidebar footer */}
+              <div className="win-statusbar">
+                <span className="win-statusbar-panel text-[10px]">Ready</span>
+              </div>
+            </aside>
+
+            {/* Mobile nav overlay */}
+            {mobileNavOpen && (
+              <button
+                type="button"
+                aria-label="Close navigation"
+                className="fixed inset-0 z-40 lg:hidden"
+                style={{ background: 'rgba(0,0,0,0.3)' }}
+                onClick={() => setMobileNavOpen(false)}
+              />
+            )}
+
+            {/* Main content area */}
+            <main
+              className="flex-1 overflow-x-hidden overflow-y-auto"
+              style={{ background: '#d4d0c8' }}
+            >
+              {/* Address bar */}
+              <div
+                className="flex items-center gap-2 px-2 py-1 border-b border-[#808080]"
+                style={{ background: '#d4d0c8' }}
+              >
+                <span className="text-xs text-[#000000] font-bold">Address:</span>
+                <div className="win-input flex-1 text-xs py-0.5 px-2" style={{ height: 20 }}>
+                  C:\TaxSaathi\{view === 'dashboard' ? 'Dashboard' : 'TaxOptimizer'}
+                </div>
+                <button type="button" className="win-btn text-xs px-2 py-0.5">Go</button>
+              </div>
+
+              {/* Content */}
+              <div className="p-4">
+                {children}
+              </div>
+
+              {/* Status bar */}
+              <div className="win-statusbar sticky bottom-0">
+                <span className="win-statusbar-panel">
+                  {view === 'dashboard' ? '5 objects' : '1 object'}
+                </span>
+                <span className="win-statusbar-panel ml-1">Illustrative estimates only</span>
+                <span className="win-statusbar-panel ml-auto">
+                  {time.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                </span>
+              </div>
+            </main>
           </div>
-          <div className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
-        </main>
+        </div>
+      </div>
+
+      {/* ── Windows 2000 Taskbar ─────────────────────────────── */}
+      <div className="win-taskbar">
+        {/* Start button */}
+        <button type="button" className="win-start-btn">
+          <svg className="size-4" viewBox="0 0 16 16" aria-hidden fill="none">
+            <rect width="7" height="7" fill="#f00"/>
+            <rect x="9" width="7" height="7" fill="#0f0"/>
+            <rect y="9" width="7" height="7" fill="#00f"/>
+            <rect x="9" y="9" width="7" height="7" fill="#ff0"/>
+          </svg>
+          <span>Start</span>
+        </button>
+
+        {/* Quick launch divider */}
+        <div className="win-inset mx-1" style={{ width: 2, height: 20, display: 'inline-block' }} />
+
+        {/* Active window task */}
+        <button
+          type="button"
+          className="win-btn active flex items-center gap-1.5 text-xs px-2"
+          style={{ height: 22, minWidth: 120, maxWidth: 200 }}
+        >
+          <svg className="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden>
+            <rect x="1" y="2" width="14" height="12" rx="0" fill="#d4d0c8" stroke="#000" strokeWidth="1"/>
+            <rect x="1" y="2" width="14" height="3" fill="#0a246a"/>
+          </svg>
+          TaxSaathi AI
+        </button>
+
+        {/* System tray */}
+        <Win2kClock />
       </div>
     </div>
   );

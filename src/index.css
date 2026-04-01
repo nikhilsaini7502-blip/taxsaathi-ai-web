@@ -1,8 +1,29 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Trebuchet MS', 'MS Sans Serif', Arial, sans-serif;
+  --font-display: 'Trebuchet MS', 'MS Sans Serif', Arial, sans-serif;
+
+  /* Windows 2000 color tokens */
+  --color-win-bg: #d4d0c8;
+  --color-win-surface: #d4d0c8;
+  --color-win-titlebar: #0a246a;
+  --color-win-titlebar-end: #a6caf0;
+  --color-win-titletext: #ffffff;
+  --color-win-border-light: #ffffff;
+  --color-win-border-dark: #808080;
+  --color-win-border-darker: #404040;
+  --color-win-shadow: #000000;
+  --color-win-input: #ffffff;
+  --color-win-btn: #d4d0c8;
+  --color-win-text: #000000;
+  --color-win-blue: #0000ff;
+  --color-win-selection: #0a246a;
+  --color-win-taskbar: #d4d0c8;
+  --color-win-progress-track: #ffffff;
+  --color-win-progress-fill: #0000a0;
+  --color-win-link: #0000ee;
+  --color-win-groupbox-text: #000000;
 }
 
 html {
@@ -12,39 +33,352 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  font-family: 'Trebuchet MS', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 13px;
+  background-color: #008080; /* Classic Win2000 teal desktop */
+  color: #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
 }
 
-/* GenZ decorative grain */
-.genz-noise {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+/* ─── Windows 2000 Raised Button ─────────────────────────────── */
+.win-btn {
+  background-color: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  padding: 3px 12px;
+  font-family: 'Trebuchet MS', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 13px;
+  color: #000000;
+  cursor: default;
+  min-width: 72px;
+  text-align: center;
+  user-select: none;
+}
+.win-btn:active, .win-btn.active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #dfdfdf;
+  padding-top: 4px;
+  padding-left: 13px;
+}
+.win-btn:focus {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
 }
 
-@keyframes page-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ─── Sunken Input ────────────────────────────────────────────── */
+.win-input {
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #dfdfdf;
+  border-bottom: 2px solid #dfdfdf;
+  box-shadow: inset 1px 1px 0 #404040;
+  padding: 3px 6px;
+  font-family: 'Trebuchet MS', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 13px;
+  color: #000000;
+  outline: none;
+}
+.win-input:focus {
+  outline: none;
 }
 
-.page-fade-in {
-  animation: page-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ─── Raised panel / card ─────────────────────────────────────── */
+.win-panel {
+  background-color: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-fade-in {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+/* ─── Sunken / inset panel ────────────────────────────────────── */
+.win-inset {
+  background-color: #d4d0c8;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #dfdfdf;
+  border-bottom: 2px solid #dfdfdf;
+  box-shadow: inset 1px 1px 0 #404040;
+}
 
-  .animate-pulse {
-    animation: none;
-    opacity: 0.85;
-  }
+/* ─── Window chrome ───────────────────────────────────────────── */
+.win-window {
+  background-color: #d4d0c8;
+  border: 2px solid #0a246a;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+}
+
+/* ─── Title bar gradient ──────────────────────────────────────── */
+.win-titlebar {
+  background: linear-gradient(to right, #0a246a, #a6caf0);
+  padding: 3px 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+
+/* ─── Title bar button (X, _, □) ─────────────────────────────── */
+.win-titlebar-btn {
+  width: 16px;
+  height: 14px;
+  background-color: #d4d0c8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: bold;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+/* ─── Groupbox ────────────────────────────────────────────────── */
+.win-groupbox {
+  border: 1px solid #808080;
+  box-shadow: inset 0 0 0 1px #dfdfdf;
+  padding: 16px 12px 12px;
+  position: relative;
+  background-color: #d4d0c8;
+  margin-top: 8px;
+}
+.win-groupbox-label {
+  position: absolute;
+  top: -9px;
+  left: 8px;
+  background: #d4d0c8;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #000000;
+}
+
+/* ─── Scrollbar styling ───────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+::-webkit-scrollbar-track {
+  background: #d4d0c8;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+}
+::-webkit-scrollbar-button {
+  background: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* ─── Progress bar ────────────────────────────────────────────── */
+.win-progress-track {
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #dfdfdf;
+  border-bottom: 2px solid #dfdfdf;
+  height: 18px;
+  overflow: hidden;
+  position: relative;
+}
+.win-progress-fill {
+  height: 100%;
+  background-color: #0000a0;
+  background-image: repeating-linear-gradient(
+    to right,
+    #0000a0 0px,
+    #0000a0 8px,
+    #2020c0 8px,
+    #2020c0 10px
+  );
+  transition: width 0.7s ease-out;
+}
+
+/* ─── Status bar ──────────────────────────────────────────────── */
+.win-statusbar {
+  background-color: #d4d0c8;
+  border-top: 1px solid #808080;
+  padding: 2px 8px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.win-statusbar-panel {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #dfdfdf;
+  border-bottom: 1px solid #dfdfdf;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+
+/* ─── Menu bar ────────────────────────────────────────────────── */
+.win-menubar {
+  background-color: #d4d0c8;
+  border-bottom: 1px solid #808080;
+  padding: 2px 4px;
+  display: flex;
+  gap: 0;
+  font-size: 13px;
+}
+.win-menuitem {
+  padding: 2px 8px;
+  cursor: default;
+}
+.win-menuitem:hover, .win-menuitem.active {
+  background-color: #0a246a;
+  color: #ffffff;
+}
+
+/* ─── Taskbar ─────────────────────────────────────────────────── */
+.win-taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background-color: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  box-shadow: inset 0 1px 0 #dfdfdf;
+  display: flex;
+  align-items: center;
+  padding: 2px 2px;
+  z-index: 9999;
+  gap: 2px;
+}
+
+/* ─── Start button ────────────────────────────────────────────── */
+.win-start-btn {
+  background-color: #d4d0c8;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf;
+  padding: 2px 8px 2px 4px;
+  font-family: 'Trebuchet MS', 'MS Sans Serif', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: #000000;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+}
+
+/* ─── Taskbar clock ───────────────────────────────────────────── */
+.win-clock {
+  margin-left: auto;
+  background-color: #d4d0c8;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #dfdfdf;
+  border-bottom: 1px solid #dfdfdf;
+  padding: 2px 8px;
+  font-size: 11px;
+  min-width: 60px;
+  text-align: center;
+}
+
+/* ─── Sidebar nav item ────────────────────────────────────────── */
+.win-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #000000;
+  cursor: default;
+  white-space: nowrap;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+}
+.win-nav-item:hover {
+  background-color: #0a246a;
+  color: #ffffff;
+}
+.win-nav-item.active {
+  background-color: #0a246a;
+  color: #ffffff;
+}
+
+/* ─── Checkbox ────────────────────────────────────────────────── */
+input[type="checkbox"] {
+  accent-color: #0000a0;
+  width: 13px;
+  height: 13px;
+  cursor: default;
+}
+
+/* ─── Radio ───────────────────────────────────────────────────── */
+input[type="radio"] {
+  accent-color: #0000a0;
+  cursor: default;
+}
+
+/* ─── Selection highlight ─────────────────────────────────────── */
+::selection {
+  background-color: #0a246a;
+  color: #ffffff;
+}
+
+/* ─── Tooltip style ───────────────────────────────────────────── */
+.win-tooltip {
+  background-color: #ffffe1;
+  border: 1px solid #000000;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: #000000;
+  pointer-events: none;
+}
+
+/* ─── Tab control ─────────────────────────────────────────────── */
+.win-tab {
+  background-color: #d4d0c8;
+  border: 1px solid #808080;
+  padding: 3px 12px;
+  font-size: 12px;
+  cursor: default;
+  position: relative;
+  top: 1px;
+}
+.win-tab.active {
+  border-bottom-color: #d4d0c8;
+  background-color: #d4d0c8;
+  z-index: 1;
+}
+
+/* ─── Animations ─────────────────────────────────────────────── */
+@keyframes win-open {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.win-open {
+  animation: win-open 0.12s ease-out both;
 }
